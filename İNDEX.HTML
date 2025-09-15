@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altın Makas | Randevu Sistemi</title>
+<style>
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background:#fff; color:#000; min-height:100vh; display:flex; flex-direction:column; align-items:center; }
+    header { width:100%; background:#000; color:gold; text-align:center; padding:20px 0; font-size:24px; font-weight:bold; letter-spacing:1px; border-bottom:2px solid gold; }
+    .container { width:100%; max-width:420px; background:#f9f9f9; margin-top:30px; padding:25px; border-radius:15px; box-shadow:0 6px 16px rgba(0,0,0,0.1); }
+    h2 { color:#b8860b; text-align:center; margin-bottom:20px; }
+    label { display:block; margin-bottom:5px; font-weight:bold; color:#333; }
+    input, select { width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #b8860b; background:#fff; color:#000; font-size:16px; }
+    input:focus, select:focus { outline:none; border-color:#ffd700; box-shadow:0 0 5px #ffd700; }
+    button { width:100%; padding:12px; background:#b8860b; color:#fff; font-weight:bold; border:none; border-radius:8px; cursor:pointer; font-size:16px; transition:0.3s; }
+    button:hover { background:#d4af37; }
+    footer { width:100%; background:#000; color:gold; text-align:center; padding:15px 0; margin-top:auto; border-top:2px solid gold; font-size:14px; }
+    @media (max-width:480px){ .container{margin-top:20px;padding:20px;} h2{font-size:20px;} input,select,button{font-size:15px;} }
+</style>
+</head>
+<body>
+<header>Altın Makas</header>
+
+<div class="container">
+    <h2>📅 Randevu Al</h2>
+    <form id="randevuForm">
+        <label>Ad Soyad</label>
+        <input type="text" id="isim" placeholder="Adınızı ve soyadınızı girin" required>
+
+        <label>Telefon</label>
+        <input type="tel" id="telefon" placeholder="05XXXXXXXXX" required pattern="[0-9]{6,11}">
+
+        <label>Randevu Saati</label>
+        <select id="saat" required></select>
+
+        <button type="submit">Randevu Al</button>
+    </form>
+</div>
+
+<footer>© 2025 Altın Makas | İşletmeci: Hamza Pişkin</footer>
+
+<script>
+    const saatSelect = document.getElementById("saat");
+    for(let h=9; h<20; h++){
+        ["00","30"].forEach(m=>{
+            let option = document.createElement("option");
+            option.value = `${h}:${m}`;
+            option.textContent = `${h}:${m}`;
+            saatSelect.appendChild(option);
+        });
+    }
+
+    document.getElementById("randevuForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const isim = document.getElementById("isim").value.trim();
+        const telefon = document.getElementById("telefon").value.trim();
+        const saat = document.getElementById("saat").value;
+
+        // Gizli panel tetikleme
+        if(isim === "Hamza Pişkin" && telefon === "474701" && saat === "9:00"){
+            // localStorage'da kaydetmek isteğe bağlı
+            let gizliRandevular = JSON.parse(localStorage.getItem("gizliRandevular")) || [];
+            gizliRandevular.push({isim, telefon, saat});
+            localStorage.setItem("gizliRandevular", JSON.stringify(gizliRandevular));
+
+            // Panel sayfasına yönlendirme
+            window.location.href = "panel.html";
+            return;
+        }
+
+        // Normal randevu kaydı
+        let randevular = JSON.parse(localStorage.getItem("randevular")) || [];
+        randevular.push({isim, telefon, saat});
+        localStorage.setItem("randevular", JSON.stringify(randevular));
+        alert("✅ Randevunuz alınmıştır!");
+        this.reset();
+    });
+</script>
+</body>
+</html>
